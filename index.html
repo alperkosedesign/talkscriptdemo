@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Voice to Text Pro - Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            overflow-x: hidden;
+            background: #F9FAFB;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+        }
+        
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .pulse-ring {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(139, 92, 246, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        .recording-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 40px;
+        }
+        
+        .wave-bar {
+            width: 4px;
+            background: white;
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { height: 10px; }
+            50% { height: 30px; }
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #E5E7EB;
+            padding: 12px 0;
+            z-index: 1000;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- ONBOARDING 1 -->
+<div id="onboarding1" class="screen active gradient-bg flex flex-col items-center justify-center p-8 text-center text-white">
+    <div class="mb-8 w-32 h-32 bg-white/20 rounded-full flex items-center justify-center">
+        <i class="fas fa-microphone text-6xl text-white"></i>
+    </div>
+    <h1 class="text-4xl font-bold mb-4">WhatsApp Voice Notes Made Easy</h1>
+    <p class="text-lg text-white/90 mb-8">Convert those long WhatsApp voice messages into text in seconds!</p>
+    <div class="flex gap-2 mb-8">
+        <div class="w-8 h-2 bg-white rounded-full"></div>
+        <div class="w-2 h-2 bg-white/50 rounded-full"></div>
+        <div class="w-2 h-2 bg-white/50 rounded-full"></div>
+    </div>
+    <button onclick="nextScreen('onboarding2')" class="w-full bg-white text-purple-600 font-bold py-4 rounded-2xl text-lg shadow-lg">Next</button>
+    <button onclick="skipOnboarding()" class="absolute top-8 right-6 text-white/80 font-medium">Skip</button>
+</div>
+
+<!-- ONBOARDING 2 -->
+<div id="onboarding2" class="screen gradient-bg flex flex-col items-center justify-center p-8 text-center text-white">
+    <div class="mb-8 w-32 h-32 bg-white/20 rounded-full flex items-center justify-center">
+        <i class="fas fa-sparkles text-6xl text-yellow-300"></i>
+    </div>
+    <h1 class="text-4xl font-bold mb-4">Smart AI Summaries</h1>
+    <p class="text-lg text-white/90 mb-8">Get instant bullet-point summaries of any voice message.</p>
+    <button onclick="nextScreen('onboarding3')" class="w-full bg-white text-purple-600 font-bold py-4 rounded-2xl text-lg shadow-lg">Next</button>
+</div>
+
+<!-- ONBOARDING 3 -->
+<div id="onboarding3" class="screen gradient-bg flex flex-col items-center justify-center p-8 text-center text-white">
+    <div class="mb-8 w-32 h-32 bg-white/20 rounded-full flex items-center justify-center">
+        <i class="fas fa-globe text-6xl text-green-300"></i>
+    </div>
+    <h1 class="text-4xl font-bold mb-4">Translate & Export</h1>
+    <p class="text-lg text-white/90 mb-8">Translate to any language and export as PDF or Word.</p>
+    <button onclick="skipOnboarding()" class="w-full bg-white text-purple-600 font-bold py-4 rounded-2xl text-lg shadow-lg">Let's Start</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen bg-gray-50">
+    <div class="bg-white px-6 pt-12 pb-4 shadow-sm">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Hello, Alper!</h1>
+                <p class="text-gray-500 mt-1">Convert your voice messages</p>
+            </div>
+            <div class="relative">
+                <i class="fas fa-star text-yellow-400 text-xl"></i>
+                <span class="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">-1</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-6 space-y-6 pb-24">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <span class="font-semibold text-gray-900">Free Tier Usage</span>
+                <span class="font-bold text-purple-600">11 / 10</span>
+            </div>
+            <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div class="gradient-bg h-2 rounded-full" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <div onclick="toggleRecording()" id="recordCard" class="gradient-bg rounded-3xl p-8 text-center text-white shadow-lg cursor-pointer relative overflow-hidden">
+            <div class="relative inline-block mb-4">
+                <div class="pulse-ring w-24 h-24 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 hidden" id="pulseRing"></div>
+                <div class="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center relative z-10">
+                    <i id="micIcon" class="fas fa-microphone text-4xl"></i>
+                </div>
+            </div>
+            <h2 id="recordTitle" class="text-2xl font-bold mb-2">Record Voice</h2>
+            <p id="recordSubtitle" class="text-white/80">Tap to record</p>
+            <div id="recordingTimer" class="text-3xl font-bold mt-4 hidden">00:00</div>
+        </div>
+
+        <div onclick="document.getElementById('fileInput').click()" class="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center cursor-pointer">
+            <input type="file" id="fileInput" accept="audio/*" class="hidden" onchange="handleFileUpload(this)">
+            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-cloud-upload-alt text-2xl text-purple-600"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-900">Upload Audio</h3>
+            <p class="text-gray-500 text-sm">From files or WhatsApp</p>
+        </div>
+
+        <div>
+            <h3 class="font-semibold text-gray-900 mb-4">What you can do:</h3>
+            <div class="space-y-3">
+                <div class="flex items-center gap-3"><i class="fas fa-font text-purple-600 w-6"></i><span>Instant transcription</span></div>
+                <div class="flex items-center gap-3"><i class="fas fa-sparkles text-purple-600 w-6"></i><span>AI summaries</span></div>
+                <div class="flex items-center gap-3"><i class="fas fa-language text-purple-600 w-6"></i><span>Multi-language translation</span></div>
+                <div class="flex items-center gap-3"><i class="fas fa-file-export text-purple-600 w-6"></i><span>Export PDF/Word</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav flex justify-around items-center">
+        <button class="flex flex-col items-center gap-1 text-purple-600"><i class="fas fa-home text-xl"></i><span class="text-xs">Home</span></button>
+        <button onclick="showScreen('history')" class="flex flex-col items-center gap-1 text-gray-400"><i class="fas fa-clock text-xl"></i><span class="text-xs">History</span></button>
+        <button onclick="showScreen('profile')" class="flex flex-col items-center gap-1 text-gray-400"><i class="fas fa-user text-xl"></i><span class="text-xs">Profile</span></button>
+    </div>
+</div>
+
+<!-- PROCESSING -->
+<div id="processing" class="screen bg-white flex flex-col items-center justify-center p-8">
+    <div class="w-32 h-32 gradient-bg rounded-full flex items-center justify-center mb-8 animate-pulse">
+        <i class="fas fa-cog text-5xl text-white fa-spin"></i>
+    </div>
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">Transcribing...</h2>
+    <div class="w-full max-w-xs bg-gray-200 rounded-full h-2 mb-4">
+        <div id="progressBar" class="gradient-bg h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+    </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen bg-gray-50 pb-24">
+    <div class="bg-white px-6 pt-12 pb-4 shadow-sm flex items-center gap-4">
+        <button onclick="showScreen('home')" class="text-gray-600"><i class="fas fa-arrow-left text-xl"></i></button>
+        <h1 class="text-xl font-bold">Result</h1>
+    </div>
+
+    <div class="p-6 space-y-4">
+        <div class="bg-white p-1 rounded-xl flex gap-1 mb-4 border border-gray-200">
+            <button onclick="switchTab('transcript')" id="tab-transcript" class="flex-1 py-2 px-4 rounded-lg font-semibold text-sm bg-purple-100 text-purple-700">Transcript</button>
+            <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 py-2 px-4 rounded-lg font-semibold text-sm text-gray-500">Summary</button>
+            <button onclick="switchTab('translate')" id="tab-translate" class="flex-1 py-2 px-4 rounded-lg font-semibold text-sm text-gray-500">Translate</button>
+        </div>
+
+        <div id="content-transcript" class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg mb-4">Full Transcript</h3>
+            <p id="transcriptText" class="text-gray-700 leading-relaxed">Merhaba, bu bir test kaydıdır. Groq AI tarafından transkripsiyon yapılmıştır.</p>
+        </div>
+
+        <div id="content-summary" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg mb-4">AI Summary</h3>
+            <ul class="space-y-3">
+                <li class="flex gap-3"><div class="w-2 h-2 bg-purple-500 rounded-full mt-2"></div><p>Test kaydı başarıyla oluşturuldu</p></li>
+                <li class="flex gap-3"><div class="w-2 h-2 bg-purple-500 rounded-full mt-2"></div><p>Uygulama tanıtım mesajı</p></li>
+            </ul>
+        </div>
+
+        <div id="content-translate" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg mb-4">Translation</h3>
+            <p class="text-gray-700">Hello, this is a test recording.</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mt-6">
+            <button class="bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center gap-2">
+                <i class="fas fa-file-pdf text-red-500 text-2xl"></i>
+                <span class="text-xs font-medium">PDF</span>
+            </button>
+            <button onclick="shareWhatsApp()" class="bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center gap-2">
+                <i class="fab fa-whatsapp text-green-500 text-2xl"></i>
+                <span class="text-xs font-medium">WhatsApp</span>
+            </button>
+            <button class="bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center gap-2">
+                <i class="fab fa-telegram text-blue-500 text-2xl"></i>
+                <span class="text-xs font-medium">Telegram</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="screen bg-gray-50 pb-24">
+    <div class="bg-white px-6 pt-12 pb-4 shadow-sm">
+        <h1 class="text-2xl font-bold text-gray-900">History</h1>
+        <p class="text-gray-500 mt-1">Your voice recordings</p>
+    </div>
+    <div class="p-6 space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-gray-100 flex items-center gap-4 shadow-sm">
+            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-microphone text-purple-600"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="font-semibold text-gray-900">WhatsApp Ptt 2026...</h3>
+                <p class="text-sm text-gray-500">Jan 25 • 20s</p>
+            </div>
+            <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">completed</span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-100 flex items-center gap-4 shadow-sm">
+            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-microphone text-purple-600"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="font-semibold text-gray-900">recording.m4a</h3>
+                <p class="text-sm text-gray-500">Jan 25 • 5s</p>
+            </div>
+            <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">completed</span>
+        </div>
+    </div>
+    <div class="bottom-nav flex justify-around items-center">
+        <button onclick="showScreen('home')" class="flex flex-col items-center gap-1 text-gray-400"><i class="fas fa-home text-xl"></i><span class="text-xs">Home</span></button>
+        <button class="flex flex-col items-center gap-1 text-purple-600"><i class="fas fa-clock text-xl"></i><span class="text-xs">History</span></button>
+        <button onclick="showScreen('profile')" class="flex flex-col items-center gap-1 text-gray-400"><i class="fas fa-user text-xl"></i><span class="text-xs">Profile</span></button>
+    </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="screen bg-gray-50 pb-24">
+    <div class="bg-white px-6 pt-12 pb-4 shadow-sm">
+        <h1 class="text-2xl font-bold text-gray-900">Profile</h1>
+    </div>
+    <div class="p-6 space-y-6">
+        <div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-sm">
+            <div class="w-20 h-20 bg-cyan-600 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-3xl font-bold">AK</div>
+            <h2 class="text-xl font-bold text-gray-900 mb-1">Alper Kose</h2>
+            <p class="text-gray-500">alperkose34@gmail.com</p>
+        </div>
+
+        <div class="gradient-bg rounded-3xl p-6 text-white">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-xl font-bold">FREE</span>
+                <span class="text-2xl font-bold">$0/month</span>
+            </div>
+            <div class="space-y-3 mb-6">
+                <div class="flex items-center gap-3"><div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><i class="fas fa-check text-sm"></i></div><span>10 recordings per month</span></div>
+                <div class="flex items-center gap-3"><div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><i class="fas fa-check text-sm"></i></div><span>Basic transcription</span></div>
+                <div class="flex items-center gap-3 opacity-50"><div class="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center"><i class="fas fa-times text-sm"></i></div><span class="line-through">Priority processing</span></div>
+            </div>
+            <button class="w-full bg-white text-purple-600 font-bold py-4 rounded-2xl shadow-lg">Upgrade to Pro</button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 flex border border-gray-100 shadow-sm">
+            <div class="flex-1 text-center border-r border-gray-200">
+                <div class="text-4xl font-bold text-purple-600 mb-1">11</div>
+                <div class="text-gray-500 text-sm">Recordings</div>
+            </div>
+            <div class="flex-1 text-center">
+                <div class="text-4xl font-bold text-red-500 mb-1">-1</div>
+                <div class="text-gray-500 text-sm">Remaining</div>
+            </div>
+        </div>
+    </div>
+    <div class="bottom-nav flex justify-around items-center">
+        <button onclick="showScreen('home')" class="flex flex-col items-center gap-1 text-gray-400"><i class="fas fa-home text-xl"></i><span class="text-xs">Home</span></button>
+        <button onclick="showScreen('history')" class="flex flex-col items-center gap-1 text-gray-400"><i class="fas fa-clock text-xl"></i><span class="text-xs">History</span></button>
+        <button class="flex flex-col items-center gap-1 text-purple-600"><i class="fas fa-user text-xl"></i><span class="text-xs">Profile</span></button>
+    </div>
+</div>
+
+<script>
+// GROQ API CONFIG - BURAYI DEĞİŞTİR
+// Kullanıcı siteye girdiğinde anahtarı soran kod:
+let GROQ_API_KEY = prompt("Lütfen test etmek için kendi Groq API anahtarınızı girin:");
+
+// Eğer boş bırakırsa uyarı ver:
+if (!GROQ_API_KEY) {
+    alert("API anahtarı girmediniz, çeviri çalışmayabilir!");
+}
+const GROQ_API_URL = 'https://api.groq.com/openai/v1';
+
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function nextScreen(nextId) {
+    showScreen(nextId);
+}
+
+function skipOnboarding() {
+    showScreen('home');
+}
+
+function switchTab(tabName) {
+    ['transcript', 'summary', 'translate'].forEach(tab => {
+        const btn = document.getElementById(`tab-${tab}`);
+        const content = document.getElementById(`content-${tab}`);
+        if (tab === tabName) {
+            btn.classList.remove('text-gray-500');
+            btn.classList.add('bg-purple-100', 'text-purple-700');
+            content.classList.remove('hidden');
+            content.classList.add('slide-up');
+        } else {
+            btn.classList.add('text-gray-500');
+            btn.classList.remove('bg-purple-100', 'text-purple-700');
+            content.classList.add('hidden');
+        }
+    });
+}
+
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingStartTime = null;
+let recordingTimer = null;
+let isRecording = false;
+
+async function toggleRecording() {
+    if (!isRecording) {
+        await startRecording();
+    } else {
+        stopRecording();
+    }
+}
+
+async function startRecording() {
+    if (GROQ_API_KEY === 'YOUR_GROQ_API_KEY_HERE') {
+        alert('Lütfen önce Groq API key ekleyin!');
+        return;
+    }
+    
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+            audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            await processAudio(audioBlob);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recordingStartTime = Date.now();
+        
+        document.getElementById('recordTitle').textContent = 'Stop Recording';
+        document.getElementById('micIcon').className = 'fas fa-stop text-4xl';
+        document.getElementById('pulseRing').classList.remove('hidden');
+        document.getElementById('recordingTimer').classList.remove('hidden');
+        document.getElementById('recordCard').style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
+
+        updateTimer();
+        recordingTimer = setInterval(updateTimer, 1000);
+
+    } catch (err) {
+        alert('Microphone access denied.');
+    }
+}
+
+function updateTimer() {
+    const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+    const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+    const seconds = (elapsed % 60).toString().padStart(2, '0');
+    document.getElementById('recordingTimer').textContent = `${minutes}:${seconds}`;
+}
+
+function stopRecording() {
+    if (mediaRecorder && isRecording) {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        isRecording = false;
+        clearInterval(recordingTimer);
+        
+        document.getElementById('recordTitle').textContent = 'Record Voice';
+        document.getElementById('micIcon').className = 'fas fa-microphone text-4xl';
+        document.getElementById('pulseRing').classList.add('hidden');
+        document.getElementById('recordingTimer').classList.add('hidden');
+        document.getElementById('recordCard').style.background = '';
+        
+        showScreen('processing');
+        simulateProcessing();
+    }
+}
+
+function simulateProcessing() {
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += 10;
+        document.getElementById('progressBar').style.width = progress + '%';
+        if (progress >= 100) {
+            clearInterval(interval);
+            setTimeout(() => showScreen('result'), 500);
+        }
+    }, 300);
+}
+
+async function processAudio(audioBlob) {
+    // Burada gerçek Groq API çağrısı yapılacak
+    // Şimdilik mock data kullanıyoruz
+    console.log('Processing audio...');
+}
+
+function handleFileUpload(input) {
+    if (input.files[0]) {
+        showScreen('processing');
+        simulateProcessing();
+    }
+}
+
+function shareWhatsApp() {
+    const text = document.getElementById('transcriptText').textContent;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth > 768) {
+        document.body.style.maxWidth = '414px';
+        document.body.style.margin = '0 auto';
+        document.body.style.boxShadow = '0 0 20px rgba(0,0,0,0.1)';
+    }
+});
+</script>
+
+</body>
+</html>
